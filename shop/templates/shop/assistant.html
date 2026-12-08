@@ -1,0 +1,25 @@
+{% extends 'shop/base.html' %}
+{% block title %}Shop assistant | Buff Shop{% endblock %}
+{% block content %}
+<section class="panel form-panel">
+  <h1>Shop assistant</h1>
+  <p>Ask about Buff Shop products or check your order status by number.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn action">Ask</button>
+  </form>
+  {% if reply %}
+    <div class="notice" role="status">
+      <p>{{ reply }}</p>
+      {% if order %}<a href="{% url 'order_detail' order.pk %}">View your order</a>{% endif %}
+      {% if products %}
+        <ul>{% for product in products %}
+          <li><a href="{% url 'catalog' %}?q={{ product.name|urlencode }}">{{ product.name }}</a> · ${{ product.price }} · {{ product.stock }} available{% if product.pk == recommended_id %} · Suggested match{% endif %}</li>
+        {% endfor %}</ul>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+

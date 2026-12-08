@@ -1,0 +1,40 @@
+{% load static %}
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Buff Shop{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5.0.0/daisyui.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.0.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
+  <link rel="stylesheet" href="{% static 'shop/site.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="shell nav" aria-label="Main navigation">
+      <a class="brand" href="{% url 'catalog' %}">Buff Shop</a>
+      <div class="nav-links">
+        <a href="{% url 'catalog' %}">Catalog</a>
+        <a href="{% url 'assistant' %}">Shop assistant</a>
+        {% if user.is_authenticated and not user.is_staff %}
+          <a href="{% url 'cart' %}">Cart</a>
+          <a href="{% url 'order_history' %}">Orders</a>
+        {% endif %}
+        {% if user.is_staff %}<a href="{% url 'dashboard' %}">Admin dashboard</a>{% endif %}
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
+        {% else %}
+          <a href="{% url 'login' %}">Log in</a><a href="{% url 'register' %}">Register</a>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+  <main class="shell content">
+    {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="shell footer-note">Buff Shop · Campus bookstore</footer>
+</body>
+</html>
+

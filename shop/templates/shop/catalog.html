@@ -1,0 +1,43 @@
+{% extends 'shop/base.html' %}
+{% block title %}Catalog | Buff Shop{% endblock %}
+{% block content %}
+<section class="hero-panel">
+  <h1>Campus bookstore</h1>
+  <p>Shop textbooks, Buff apparel, and devices. Pay in person when you pick up your order.</p>
+</section>
+<form class="filters" method="get">
+  <label>Search products <input class="input" name="q" type="search" value="{{ query }}" placeholder="Title or keyword"></label>
+  <label>Category
+    <select class="select" name="category">
+      <option value="">All categories</option>
+      {% for value, label in categories %}<option value="{{ value }}"{% if value == category %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+  <button class="btn action">Search</button>
+</form>
+<div class="cards">
+  {% for product in products %}
+    <article class="panel product">
+      <p class="category">{{ product.get_category_display }}</p>
+      <h2>{{ product.name }}</h2>
+      <p>{{ product.description }}</p>
+      <p class="price">${{ product.price }}</p>
+      <p class="muted">{% if product.stock %}{{ product.stock }} available{% else %}Out of stock{% endif %}</p>
+      {% if product.stock and not user.is_staff %}
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'cart_add' product.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="quantity" value="1">
+            <button class="btn action">Add to cart</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}">Log in to shop</a>
+        {% endif %}
+      {% endif %}
+    </article>
+  {% empty %}
+    <p>No products match your search.</p>
+  {% endfor %}
+</div>
+{% endblock %}
+

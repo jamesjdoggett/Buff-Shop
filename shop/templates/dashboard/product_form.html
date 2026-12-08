@@ -1,0 +1,12 @@
+{% extends 'dashboard/base.html' %}
+{% block dashboard_content %}
+<section class="panel form-panel">
+  <h1>{% if product %}Edit product{% else %}Create product{% endif %}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn action">Save product</button>
+  </form>
+</section>
+{% endblock %}
+

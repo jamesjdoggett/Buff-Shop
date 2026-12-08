@@ -1,0 +1,33 @@
+{% extends 'dashboard/base.html' %}
+{% block dashboard_content %}
+<h1>Admin dashboard</h1>
+<div class="shop-flow">
+  <div class="cards">
+    <section class="panel"><h2>Total revenue</h2><p class="tabular-nums">${{ revenue|floatformat:2 }}</p><p class="muted">Excludes cancelled orders</p></section>
+    <section class="panel"><h2>Total orders</h2><p>{{ order_count }}</p></section>
+    <section class="panel"><h2>Newly placed orders</h2><p>{{ placed_count }} awaiting preparation</p><a href="{% url 'dashboard_orders' %}?status=placed">Review placed orders</a></section>
+  </div>
+  <div class="cards">
+    <section class="panel table-wrap">
+      <h2>Top five best sellers</h2>
+      <table>
+        <thead><tr><th>Product</th><th>Units sold</th></tr></thead>
+        <tbody>{% for row in top_products %}
+          <tr><td>{{ row.product__name }}</td><td>{{ row.sold }}</td></tr>
+        {% empty %}<tr><td colspan="2">No sales yet.</td></tr>{% endfor %}</tbody>
+      </table>
+    </section>
+    <section class="panel table-wrap">
+      <h2>Low inventory</h2>
+      {% if low_stock %}<p class="notice">Review stock for products with fewer than five units.</p>{% endif %}
+      <table>
+        <thead><tr><th>Product</th><th>Stock</th></tr></thead>
+        <tbody>{% for product in low_stock %}
+          <tr><td><a href="{% url 'dashboard_product_edit' product.pk %}">{{ product.name }}</a></td><td>{{ product.stock }}</td></tr>
+        {% empty %}<tr><td colspan="2">No active products are low on stock.</td></tr>{% endfor %}</tbody>
+      </table>
+    </section>
+  </div>
+</div>
+{% endblock %}
+

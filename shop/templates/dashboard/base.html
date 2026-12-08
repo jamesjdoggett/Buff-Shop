@@ -1,0 +1,12 @@
+{% extends 'shop/base.html' %}
+{% block title %}Administration | Buff Shop{% endblock %}
+{% block content %}
+<nav class="inline admin-nav" aria-label="Administration">
+  <a href="{% url 'dashboard' %}">Overview</a>
+  <a href="{% url 'dashboard_products' %}">Products</a>
+  <a href="{% url 'dashboard_orders' %}">Orders</a>
+  <a href="{% url 'dashboard_customers' %}">Customers</a>
+</nav>
+{% block dashboard_content %}{% endblock %}
+{% endblock %}
+

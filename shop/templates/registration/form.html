@@ -1,0 +1,15 @@
+{% extends 'shop/base.html' %}
+{% block title %}{% if registration %}Register{% else %}Log in{% endif %} | Buff Shop{% endblock %}
+{% block content %}
+<section class="panel form-panel">
+  <h1>{% if registration %}Create an account{% else %}Log in{% endif %}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button class="btn action">{% if registration %}Register{% else %}Log in{% endif %}</button>
+  </form>
+  {% if not registration %}<p><a href="{% url 'register' %}">Create a customer account</a></p>{% endif %}
+</section>
+{% endblock %}
+

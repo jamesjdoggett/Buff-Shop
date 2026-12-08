@@ -11,8 +11,20 @@ from .access import has_role
 from .catalog import catalog_products
 from .models import Order, Product
 
-ORDER_QUESTION = re.compile(r"(?:what is the )?(?:status (?:of )?(?:my )?)?order\s+#?([0-9]{1,18})(?: status)?[?.]?", re.I)
-CATALOG_QUESTION = re.compile(r"(?:search(?: for)?|find|show(?: me)?|do you sell)\s+(.+?)[?.]?", re.I)
+ORDER_QUESTION = re.compile(
+    r"(?:(?:what(?: is|'s) the |(?:can|could) you (?:check|tell me) (?:the )?)?"
+    r"(?:status (?:of|for) )?|where(?: is|'s) |(?:is|check|track) )"
+    r"(?:my )?order(?: (?:number|no\.?))?(?:\s*#\s*|\s+)?"
+    r"([0-9]{1,18})?(?: (?:status|ready(?: for pick\s?up)?))?",
+    re.I,
+)
+CATALOG_QUESTION = re.compile(
+    r"(?:please )?(?:(?:can|could) (?:you |i (?:buy|get|find) )"
+    r"|do you |does buff shop |where can i (?:buy|get|find) |i(?:'m| am) looking for |i want (?:to buy )?)?"
+    r"(?:(?:search(?: for)?|find|show(?: me)?|sell|have|carry|buy|get) )?"
+    r"(?:(?:any|an?|some) )?(.+?)(?: (?:in stock|available|please))?",
+    re.I,
+)
 
 
 class QuestionForm(forms.Form):
@@ -53,10 +65,13 @@ def recommend_product(query, products):
 
 
 def answer(question, user):
+    question = " ".join(question.replace("’", "'").split()).rstrip("?.!")
     order_match = ORDER_QUESTION.fullmatch(question)
     if order_match:
         if not has_role(user, staff=False):
             return {"reply": "Log in with your customer account to look up an order."}
+        if order_match[1] is None:
+            return {"reply": "Include the order number from your Orders page, for example: Is order #12 ready?"}
         order = Order.objects.filter(pk=int(order_match[1]), customer=user).first()
         if order is None:
             return {"reply": "That order could not be found in your account."}
@@ -70,13 +85,17 @@ def answer(question, user):
             "",
         )
         products = list(catalog_products("" if category else query, category)[:8])
+        if not products and len(query) > 3 and query.casefold().endswith("s"):
+            singular = query[:-3] + "y" if query.casefold().endswith("ies") else query[:-1]
+            products = list(catalog_products(singular)[:8])
         if products:
             return {
                 "reply": "Here are the matching Buff Shop products.",
                 "products": products,
                 "recommended_id": recommend_product(query, products),
             }
-        return {"reply": "No Buff Shop products match that search."}
+        if query != question:
+            return {"reply": "No Buff Shop products match that search. Try a product name or category."}
     return {"reply": "I can search the Buff Shop catalog or check the status of an order in your account."}
 
 
